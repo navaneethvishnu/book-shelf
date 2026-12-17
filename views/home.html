@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book Shelf</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #f4f4f5;
+        margin: 0;
+        min-height: 100vh;
+      }
+      .navbar {
+        background: #fff;
+        padding: 1rem 2rem;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #18181b;
+        text-decoration: none;
+      }
+      .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+      }
+      .btn {
+        padding: 0.5rem 1rem;
+        background: #18181b;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 4px;
+        font-size: 0.95rem;
+      }
+      .btn:hover {
+        background: #27272a;
+      }
+      .hidden {
+        display: none;
+      }
+      .main {
+        max-width: 960px;
+        margin: 3rem auto;
+        padding: 0 1.5rem;
+      }
+      .main h1 {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        text-align: center;
+      }
+      .subtitle {
+        color: #52525b;
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+      .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
+      }
+      .book-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+      .book-card img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        display: block;
+      }
+      .book-body {
+        padding: 1rem;
+      }
+      .book-body h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+      }
+      .book-body p {
+        margin: 0.2rem 0;
+        color: #52525b;
+        font-size: 0.9rem;
+      }
+      .empty {
+        text-align: center;
+        color: #71717a;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a class="brand" href="/">Book Shelf</a>
+      <div class="nav-actions">
+        <a id="loginBtn" class="btn hidden" href="/login">Log In</a>
+        <a id="signupBtn" class="btn hidden" href="/signup">Sign Up</a>
+        <a id="profileBtn" class="btn hidden" href="/profile">Profile</a>
+      </div>
+    </nav>
+
+    <main class="main">
+      <h1>Welcome to Book Shelf</h1>
+      <p class="subtitle">Discover and manage your personal book collection.</p>
+      <div id="booksGrid" class="books-grid"></div>
+    </main>
+
+    <script>
+      const loginBtn = document.getElementById('loginBtn');
+      const signupBtn = document.getElementById('signupBtn');
+      const profileBtn = document.getElementById('profileBtn');
+      const booksGrid = document.getElementById('booksGrid');
+
+      function showGuestNav() {
+        loginBtn.classList.remove('hidden');
+        signupBtn.classList.remove('hidden');
+        profileBtn.classList.add('hidden');
+      }
+
+      function showUserNav() {
+        loginBtn.classList.add('hidden');
+        signupBtn.classList.add('hidden');
+        profileBtn.classList.remove('hidden');
+      }
+
+      async function checkAuth() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          showGuestNav();
+          return;
+        }
+
+        const response = await fetch('/api/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) {
+          localStorage.removeItem('token');
+          showGuestNav();
+          return;
+        }
+
+        showUserNav();
+      }
+
+      async function loadBooks() {
+        const response = await fetch('/api/books');
+        if (!response.ok) return;
+
+        const { books } = await response.json();
+        booksGrid.innerHTML = '';
+
+        if (!books.length) {
+          const emptyEl = document.createElement('p');
+          emptyEl.className = 'empty';
+          emptyEl.textContent = 'No books available yet.';
+          booksGrid.appendChild(emptyEl);
+          return;
+        }
+
+        for (const book of books) {
+          const card = document.createElement('div');
+          card.className = 'book-card';
+
+          const img = document.createElement('img');
+          img.src = book.coverImage;
+          img.alt = book.title;
+
+          const body = document.createElement('div');
+          body.className = 'book-body';
+
+          const title = document.createElement('h3');
+          title.textContent = book.title;
+
+          const author = document.createElement('p');
+          author.textContent = `Author: ${book.author}`;
+
+          const details = document.createElement('p');
+          details.textContent = `${book.genre} • ${book.publishedYear}`;
+
+          body.append(title, author, details);
+          card.append(img, body);
+          booksGrid.appendChild(card);
+        }
+      }
+
+      checkAuth();
+      loadBooks();
+    </script>
+  </body>
+</html>

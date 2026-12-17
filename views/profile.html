@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile - Book Shelf</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        background: #f4f4f5;
+        margin: 0;
+        min-height: 100vh;
+      }
+      .navbar {
+        background: #fff;
+        padding: 1rem 2rem;
+        box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .brand {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: #18181b;
+        text-decoration: none;
+      }
+      .nav-actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .btn {
+        padding: 0.5rem 1rem;
+        background: #18181b;
+        color: #fff;
+        text-decoration: none;
+        border: none;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      .btn:hover {
+        background: #27272a;
+      }
+      .btn-secondary {
+        background: #e4e4e7;
+        color: #18181b;
+      }
+      .btn-secondary:hover {
+        background: #d4d4d8;
+      }
+      .container {
+        max-width: 960px;
+        margin: 2.5rem auto;
+        padding: 0 1.5rem;
+      }
+      .profile-card {
+        background: #fff;
+        padding: 1.5rem 2rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .profile-info h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.5rem;
+      }
+      .profile-info p {
+        margin: 0.2rem 0;
+        color: #52525b;
+        font-size: 0.95rem;
+      }
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.25rem;
+      }
+      .section-header h2 {
+        margin: 0;
+        font-size: 1.25rem;
+      }
+      .books-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.25rem;
+      }
+      .book-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+      }
+      .book-card img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        display: block;
+      }
+      .book-body {
+        padding: 1rem;
+      }
+      .book-body h3 {
+        margin: 0 0 0.35rem;
+        font-size: 1.05rem;
+      }
+      .book-body p {
+        margin: 0.2rem 0;
+        color: #52525b;
+        font-size: 0.9rem;
+      }
+      .empty {
+        color: #71717a;
+        font-size: 0.95rem;
+      }
+      .card-actions {
+        display: flex;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+      .card-actions .btn {
+        flex: 1;
+      }
+      .btn-danger {
+        background: #dc2626;
+      }
+      .btn-danger:hover {
+        background: #b91c1c;
+      }
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+      }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal {
+        background: #fff;
+        padding: 1.5rem;
+        border-radius: 8px;
+        width: 100%;
+        max-width: 400px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+      .modal h2 {
+        margin: 0 0 1rem;
+        font-size: 1.25rem;
+      }
+      .modal label {
+        display: block;
+        margin-bottom: 0.25rem;
+        font-size: 0.9rem;
+      }
+      .modal input,
+      .modal select {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0.5rem 0.75rem;
+        margin-bottom: 0.85rem;
+        border: 1px solid #d4d4d8;
+        border-radius: 4px;
+        font-size: 0.95rem;
+        background: #fff;
+      }
+      #editPreview {
+        width: 100%;
+        max-height: 160px;
+        object-fit: contain;
+        margin-bottom: 0.85rem;
+        border-radius: 4px;
+        border: 1px solid #d4d4d8;
+      }
+      .modal-actions {
+        display: flex;
+        gap: 0.5rem;
+      }
+      .modal-actions .btn {
+        flex: 1;
+      }
+      .error-text {
+        color: #dc2626;
+        font-size: 0.9rem;
+        margin-bottom: 0.75rem;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar">
+      <a class="brand" href="/">Book Shelf</a>
+      <div class="nav-actions">
+        <a class="btn btn-secondary" href="/">Home</a>
+        <button id="logoutBtn" class="btn" type="button">Log Out</button>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="profile-card">
+        <div class="profile-info">
+          <h1 id="name">-</h1>
+          <p id="email">-</p>
+        </div>
+        <button id="addBookBtn" class="btn" type="button">Add New Book</button>
+      </section>
+
+      <div class="section-header">
+        <h2>My Books</h2>
+      </div>
+      <div id="booksList" class="books-grid"></div>
+    </main>
+
+    <div id="editModal" class="modal-backdrop">
+      <div class="modal">
+        <h2>Edit Book</h2>
+        <form id="editForm" enctype="multipart/form-data">
+          <label for="editTitle">Book Title</label>
+          <input id="editTitle" name="title" type="text" minlength="3" required />
+
+          <label for="editAuthor">Author</label>
+          <input id="editAuthor" name="author" type="text" required />
+
+          <label for="editYear">Published Year</label>
+          <input id="editYear" name="publishedYear" type="number" required />
+
+          <label for="editGenre">Genre</label>
+          <select id="editGenre" name="genre" required>
+            <option value="Fiction">Fiction</option>
+            <option value="Non-Fiction">Non-Fiction</option>
+            <option value="Science Fiction">Science Fiction</option>
+            <option value="Fantasy">Fantasy</option>
+            <option value="Mystery">Mystery</option>
+            <option value="Biography">Biography</option>
+            <option value="History">History</option>
+            <option value="Self-Help">Self-Help</option>
+          </select>
+
+          <label for="editCover">Cover Image (optional)</label>
+          <input id="editCover" name="coverImage" type="file" accept="image/*" />
+          <img id="editPreview" alt="Cover preview" />
+
+          <p id="editError" class="error-text"></p>
+          <div class="modal-actions">
+            <button type="submit" class="btn">Save</button>
+            <button id="cancelEditBtn" type="button" class="btn btn-secondary">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const nameEl = document.getElementById('name');
+      const emailEl = document.getElementById('email');
+      const booksList = document.getElementById('booksList');
+      const addBookBtn = document.getElementById('addBookBtn');
+      const logoutBtn = document.getElementById('logoutBtn');
+      const editModal = document.getElementById('editModal');
+      const editForm = document.getElementById('editForm');
+      const editTitle = document.getElementById('editTitle');
+      const editAuthor = document.getElementById('editAuthor');
+      const editYear = document.getElementById('editYear');
+      const editGenre = document.getElementById('editGenre');
+      const editCover = document.getElementById('editCover');
+      const editPreview = document.getElementById('editPreview');
+      const editError = document.getElementById('editError');
+      const cancelEditBtn = document.getElementById('cancelEditBtn');
+      let editingBookId = null;
+
+      function openEditModal(book) {
+        editingBookId = book._id;
+        editTitle.value = book.title;
+        editAuthor.value = book.author;
+        editYear.value = book.publishedYear;
+        editGenre.value = book.genre;
+        editCover.value = '';
+        editPreview.src = book.coverImage;
+        editError.textContent = '';
+        editModal.classList.add('open');
+      }
+
+      function closeEditModal() {
+        editingBookId = null;
+        editModal.classList.remove('open');
+      }
+
+      editCover.addEventListener('change', () => {
+        const file = editCover.files[0];
+        if (file) {
+          editPreview.src = URL.createObjectURL(file);
+        }
+      });
+
+      cancelEditBtn.addEventListener('click', closeEditModal);
+
+      editForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        editError.textContent = '';
+
+        const token = localStorage.getItem('token');
+        if (!token) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const response = await fetch(`/api/books/${editingBookId}`, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${token}` },
+          body: new FormData(editForm),
+        });
+
+        const result = await response.json();
+        if (!response.ok) {
+          editError.textContent = result.error || 'Failed to update book';
+          return;
+        }
+
+        closeEditModal();
+        await loadBooks(token);
+      });
+
+      async function loadBooks(token) {
+        const response = await fetch('/api/user/books', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) return;
+
+        const { books } = await response.json();
+        booksList.innerHTML = '';
+
+        if (!books.length) {
+          const emptyEl = document.createElement('p');
+          emptyEl.className = 'empty';
+          emptyEl.textContent = 'No books added yet.';
+          booksList.appendChild(emptyEl);
+          return;
+        }
+
+        for (const book of books) {
+          const card = document.createElement('div');
+          card.className = 'book-card';
+
+          const img = document.createElement('img');
+          img.src = book.coverImage;
+          img.alt = book.title;
+
+          const body = document.createElement('div');
+          body.className = 'book-body';
+
+          const title = document.createElement('h3');
+          title.textContent = book.title;
+
+          const author = document.createElement('p');
+          author.textContent = `Author: ${book.author}`;
+
+          const details = document.createElement('p');
+          details.textContent = `${book.genre} • ${book.publishedYear}`;
+
+          const actions = document.createElement('div');
+          actions.className = 'card-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => openEditModal(book));
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'btn btn-danger';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.addEventListener('click', async () => {
+            const deleteRes = await fetch(`/api/books/${book._id}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${token}` },
+            });
+
+            if (deleteRes.ok) {
+              await loadBooks(token);
+            }
+          });
+
+          actions.append(editBtn, deleteBtn);
+          body.append(title, author, details, actions);
+          card.append(img, body);
+          booksList.appendChild(card);
+        }
+      }
+
+      async function loadProfile() {
+        const token = localStorage.getItem('token');
+        if (!token) {
+          window.location.href = '/login';
+          return;
+        }
+
+        const response = await fetch('/api/profile', {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+
+        if (!response.ok) {
+          localStorage.removeItem('token');
+          window.location.href = '/login';
+          return;
+        }
+
+        const { user } = await response.json();
+        nameEl.textContent = user.name;
+        emailEl.textContent = user.email;
+
+        await loadBooks(token);
+      }
+
+      addBookBtn.addEventListener('click', () => {
+        window.location.href = '/add-book';
+      });
+
+      logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem('token');
+        window.location.href = '/login';
+      });
+
+      loadProfile();
+    </script>
+  </body>
+</html>
