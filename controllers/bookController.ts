@@ -1,8 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import type { NextFunction, Request, Response } from "express";
-import mongoose from "mongoose";
 import { Book } from "../models/Book.js";
+import type { BookBodyInput } from "../schemas/bookSchema.js";
 
 export async function addBook(
   req: Request,
@@ -15,32 +15,7 @@ export async function addBook(
       return;
     }
 
-    const { title, author, genre, publishedYear } = req.body as {
-      title?: string;
-      author?: string;
-      genre?: string;
-      publishedYear?: string | number;
-    };
-
-    if (!title?.trim() || !author?.trim() || !genre?.trim() || !publishedYear) {
-      res
-        .status(400)
-        .json({ error: "Title, author, genre, and publishedYear are required" });
-      return;
-    }
-
-    if (title.trim().length <= 2) {
-      res
-        .status(400)
-        .json({ error: "Title must be greater than 2 characters" });
-      return;
-    }
-
-    const year = Number(publishedYear);
-    if (Number.isNaN(year)) {
-      res.status(400).json({ error: "Published year must be a valid number" });
-      return;
-    }
+    const { title, author, genre, publishedYear } = req.body as BookBodyInput;
 
     if (!req.file) {
       res.status(400).json({ error: "Cover image is required" });
@@ -48,10 +23,10 @@ export async function addBook(
     }
 
     const book = await Book.create({
-      title: title.trim(),
-      author: author.trim(),
-      genre: genre.trim(),
-      publishedYear: year,
+      title,
+      author,
+      genre,
+      publishedYear,
       coverImage: `/image/${req.file.filename}`,
       createdBy: req.user.id,
     });
@@ -111,10 +86,6 @@ export async function deleteBook(
     }
 
     const id = req.params.id as string;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      res.status(400).json({ error: "Invalid book ID" });
-      return;
-    }
 
     const book = await Book.findById(id);
     if (!book) {
@@ -152,10 +123,6 @@ export async function editBook(
     }
 
     const id = req.params.id as string;
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      res.status(400).json({ error: "Invalid book ID" });
-      return;
-    }
 
     const book = await Book.findById(id);
     if (!book) {
@@ -168,37 +135,12 @@ export async function editBook(
       return;
     }
 
-    const { title, author, genre, publishedYear } = req.body as {
-      title?: string;
-      author?: string;
-      genre?: string;
-      publishedYear?: string | number;
-    };
+    const { title, author, genre, publishedYear } = req.body as BookBodyInput;
 
-    if (!title?.trim() || !author?.trim() || !genre?.trim() || !publishedYear) {
-      res
-        .status(400)
-        .json({ error: "Title, author, genre, and publishedYear are required" });
-      return;
-    }
-
-    if (title.trim().length <= 2) {
-      res
-        .status(400)
-        .json({ error: "Title must be greater than 2 characters" });
-      return;
-    }
-
-    const year = Number(publishedYear);
-    if (Number.isNaN(year)) {
-      res.status(400).json({ error: "Published year must be a valid number" });
-      return;
-    }
-
-    book.title = title.trim();
-    book.author = author.trim();
-    book.genre = genre.trim();
-    book.publishedYear = year;
+    book.title = title;
+    book.author = author;
+    book.genre = genre;
+    book.publishedYear = publishedYear;
 
     if (req.file) {
       const oldImagePath = path.resolve(

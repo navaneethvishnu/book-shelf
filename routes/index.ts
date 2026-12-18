@@ -7,7 +7,6 @@ import {
   getProfilePage,
   getAddBookPage,
 } from "../controllers/pageController.js";
-import { authenticate } from "../middleware/authMiddleware.js";
 
 const router = Router();
 

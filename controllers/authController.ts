@@ -1,9 +1,8 @@
 import bcrypt from 'bcrypt';
 import type { NextFunction, Request, Response } from 'express';
 import { User } from '../models/User.js';
-import type { IUser } from '../types/user.js';
+import type { LoginInput, SignupInput } from '../schemas/authSchema.js';
 import { createToken } from '../utils/token.js';
-import { isValidGmail } from '../utils/validation.js';
 
 export async function signupUser(
   req: Request,
@@ -11,20 +10,9 @@ export async function signupUser(
   next: NextFunction,
 ) {
   try {
-    const { name, email, password } = req.body as Partial<IUser>;
+    const { name, email, password } = req.body as SignupInput;
 
-    if (!name?.trim() || !email?.trim() || !password) {
-      res.status(400).json({ error: 'Name, email, and password are required' });
-      return;
-    }
-
-    if (!isValidGmail(email)) {
-      res.status(400).json({ error: 'Email must be a valid @gmail.com address' });
-      return;
-    }
-
-    const trimmedEmail = email.trim();
-    const existingUser = await User.findOne({ email: trimmedEmail });
+    const existingUser = await User.findOne({ email });
     if (existingUser) {
       res.status(409).json({ error: 'Email is already registered' });
       return;
@@ -32,8 +20,8 @@ export async function signupUser(
 
     const hashedPassword = await bcrypt.hash(password, 10);
     const user = await User.create({
-      name: name.trim(),
-      email: trimmedEmail,
+      name,
+      email,
       password: hashedPassword,
     });
 
@@ -59,19 +47,9 @@ export async function loginUser(
   next: NextFunction,
 ) {
   try {
-    const { email, password } = req.body as Partial<IUser>;
+    const { email, password } = req.body as LoginInput;
 
-    if (!email?.trim() || !password) {
-      res.status(400).json({ error: 'Email and password are required' });
-      return;
-    }
-
-    if (!isValidGmail(email)) {
-      res.status(400).json({ error: 'Email must be a valid @gmail.com address' });
-      return;
-    }
-
-    const user = await User.findOne({ email: email.trim() });
+    const user = await User.findOne({ email });
     if (!user) {
       res.status(404).json({ error: 'User not found' });
       return;
